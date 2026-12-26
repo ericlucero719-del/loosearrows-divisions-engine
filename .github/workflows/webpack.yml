@@ -8,6 +8,11 @@ on:
 
 jobs:
   build:
+    # The automated pipeline pushes an "OSIRIS Automated Pipeline Sync"
+    # commit to main about hourly. Skip the build for those sync commits
+    # so they do not start (and fail) a run every hour. Real code pushes
+    # to main and pull requests still build as before.
+    if: ${{ github.event_name == 'pull_request' || github.event.head_commit == null || !contains(github.event.head_commit.message, 'OSIRIS Automated Pipeline Sync') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
